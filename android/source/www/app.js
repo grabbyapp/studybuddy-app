@@ -955,7 +955,8 @@ async function scan(stepName = 'capture') {
           <button type="button" class="shutter" id="shutterBtn" aria-label="Open camera or snap photo"></button>
           <input type="file" accept="image/*" capture="environment" hidden id="cam">
           <button class="icon-btn lg" data-m="file" aria-label="Import a file">${icon('file', 24)}</button>
-        </div>` : `
+        </div>
+        <button type="button" class="btn small white block" id="camFallback" style="margin-top:8px">Camera not working? Use phone camera</button>` : `
         <label class="dropzone" id="dz">
           <input type="file" id="fl" accept="${ACCEPT}" multiple hidden>
           ${mascot('happy', 84)}
@@ -1039,7 +1040,8 @@ async function scan(stepName = 'capture') {
           if (!vf) { stopLiveCam(); return; }
           vf.querySelectorAll('img, .mascot, video').forEach(x => x.remove());
           const vid = document.createElement('video');
-          vid.id = 'camVid'; vid.autoplay = true; vid.playsInline = true; vid.muted = true;
+          vid.id = 'camVid'; vid.autoplay = true; vid.muted = true;
+          vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.setAttribute('webkit-playsinline', '');
           vid.srcObject = liveStream;
           vf.insertAdjacentElement('afterbegin', vid);
           await vid.play().catch(() => { });
@@ -1048,13 +1050,18 @@ async function scan(stepName = 'capture') {
           if ($('#camTip')) $('#camTip').textContent = 'Camera ready! Tap the shutter button again to snap your notes 📸';
         } catch (err) {
           stopLiveCam();
-          toast('Opening device camera / file picker…', 'info');
-          $('#cam')?.click();
+          const fb = $('#camFallback');
+          if (fb) { fb.classList.remove('white'); fb.classList.add('btn'); fb.textContent = 'Tap here to open your phone camera'; }
+          toast('Live camera unavailable. Tap "Use phone camera" below.', 'error');
         }
       };
-      const snapLive = () => {
+      const snapLive = async () => {
         const vid = $('#camVid');
-        if (!vid || !vid.videoWidth) return toast('Camera is still warming up…');
+        if (!vid) return toast('Camera not ready. Try the phone camera button below.', 'error');
+        if (!vid.videoWidth) {
+          await new Promise(r => setTimeout(r, 400));
+        }
+        if (!vid.videoWidth) return toast('Camera is still warming up… try again in a second.', 'error');
         const cv = document.createElement('canvas');
         cv.width = vid.videoWidth; cv.height = vid.videoHeight;
         cv.getContext('2d').drawImage(vid, 0, 0, cv.width, cv.height);
@@ -1072,6 +1079,8 @@ async function scan(stepName = 'capture') {
       shutter.onclick = () => liveStream ? snapLive() : startLive();
       $('#camFlip').onclick = () => { camFacing = camFacing === 'environment' ? 'user' : 'environment'; startLive(); };
       $('#camClose').onclick = resetVf;
+      const camFallback = $('#camFallback');
+      if (camFallback) camFallback.onclick = () => { stopLiveCam(); $('#cam')?.click(); };
     }
     const dz = $('#dz');
     if (dz) {
