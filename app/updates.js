@@ -13,12 +13,10 @@ const WEB_EVERY = 30 * 60 * 1000;           // Website config check: every 30 mi
 const SNOOZE = 24 * 60 * 60 * 1000;         // "Later" hides that update banner for 24 hours
 
 export const CURRENT_NOTES = [
-  '🪐 Study Universe & Grabby Evolution (4 paths + subject planets)',
-  '🛋️ Grabby’s Cozy Study Room — decorate with Study Coins',
-  '📋 Smart Study Planner, Study Rescue timer & Dream Mode journal',
-  '📓 Personal Study Notes (autosave + 1-tap Flashcards) & Brain Vault',
-  '🎧 Focus Center upgraded with 11 offline soundscapes & Ghost Mode',
-  '🏆 Weekly Challenges, XP Levels, Coins & 16 Rarity Achievements',
+  '📋 Bulk paste notes: add many Question - Answer cards at once',
+  '📷 Scan fix: clearer OCR progress and a Cancel scan button',
+  '📚 Study Buddy is now student-focused and simpler to use',
+  '🛡️ More reliable sync, alarms, and account safety improvements',
 ];
 
 const ls = {

@@ -1,4 +1,4 @@
-# Study Buddy – Android app (v2.9.0)
+# Study Buddy – Android app (v2.9.1)
 
 This is a **custom WebView wrapper**, not Capacitor. The web app lives in `../app/`; `npm run sync:android` copies it into `source/www/`.
 

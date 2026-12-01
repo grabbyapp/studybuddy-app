@@ -478,20 +478,25 @@ export function modal(html, { onClose } = {}) {
 
 // ---------- Loading screen (uploads, AI, saving) ----------
 // const b = busy('Reading your PDF…'); b.set(0.4, 'Page 2 of 5'); await b.done();
-export function busy(title, sub = '', { tips = [] } = {}) {
+export function busy(title, sub = '', { tips = [], onCancel = null } = {}) {
   document.querySelectorAll('.busy').forEach(x => x.remove());
   const el = document.createElement('div');
   el.className = 'busy';
   el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-busy', 'true'); el.setAttribute('aria-label', title);
   el.innerHTML = `<div class="busy-card pop">${mascot('think', 96, 'busy-m')}<b class="busy-t">${esc(title)}</b>
     <small class="busy-s" aria-live="polite">${esc(sub)}</small>
-    <div class="busy-bar indet"><i></i></div><small class="busy-p"></small></div>`;
+    <div class="busy-bar indet"><i></i></div><small class="busy-p"></small>
+    ${onCancel ? `<button type="button" class="btn small white" data-cancel style="margin-top:10px">Cancel</button>` : ''}</div>`;
   document.body.appendChild(el);
   const t0 = Date.now(), q = s => el.querySelector(s);
-  let tip = 0, tipT = tips.length ? setInterval(() => { q('.busy-s').textContent = tips[tip++ % tips.length]; }, 3200) : null;
+  let tip = 0, cancelled = false, tipT = tips.length ? setInterval(() => { q('.busy-s').textContent = tips[tip++ % tips.length]; }, 3200) : null;
   if (tips.length && !sub) q('.busy-s').textContent = tips[tip++];
+  const cancelBtn = q('[data-cancel]');
+  if (cancelBtn) cancelBtn.onclick = () => { if (cancelled) return; cancelled = true; cancelBtn.disabled = true; cancelBtn.textContent = 'Cancelling…'; try { onCancel(); } catch { } };
   return {
+    get cancelled() { return cancelled; },
     set(p, label) {
+      if (cancelled) return;
       if (p != null && isFinite(p)) {
         const v = Math.max(0, Math.min(1, p));
         q('.busy-bar').classList.remove('indet'); q('.busy-bar i').style.width = Math.round(v * 100) + '%';
@@ -499,7 +504,7 @@ export function busy(title, sub = '', { tips = [] } = {}) {
       }
       if (label) { clearInterval(tipT); tipT = null; q('.busy-s').textContent = label; }
     },
-    title(t) { q('.busy-t').textContent = t; },
+    title(t) { if (!cancelled) q('.busy-t').textContent = t; },
     async done(ok = true) {
       clearInterval(tipT);
       const shown = Date.now() - t0; if (shown < 450) await new Promise(r => setTimeout(r, 450 - shown)); // no flicker

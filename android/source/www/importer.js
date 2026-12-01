@@ -29,14 +29,16 @@ async function pdfjs() {
 async function jszip() { await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'); return window.JSZip; }
 async function tesseract() { await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'); return window.Tesseract; }
 
-export async function ocrImage(img, onProgress = () => { }, label = 'Reading photo') {
+export async function ocrImage(img, onProgress = () => { }, label = 'Reading photo', shouldStop = () => false) {
   onProgress(0.02, 'Loading text reader…');
   const T = await tesseract();
+  if (shouldStop()) throw new Error('Cancelled');
   const job = T.recognize(img, 'eng', {
     workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
     langPath: 'https://tessdata.projectnaptha.com/4.0.0',
     corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
     logger: m => {
+      if (shouldStop()) return;
       const p = typeof m.progress === 'number' ? m.progress : 0;
       if (m.status === 'loading tesseract core') onProgress(0.05 + p * 0.1, 'Loading text reader…');
       else if (m.status === 'initializing tesseract') onProgress(0.15 + p * 0.05, 'Starting text reader…');
@@ -47,7 +49,9 @@ export async function ocrImage(img, onProgress = () => { }, label = 'Reading pho
     },
   });
   const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('Reading the photo took too long. Check your internet and try again, or use a clearer photo.')), 120000));
-  const { data } = await Promise.race([job, timeout]);
+  const cancelled = new Promise((_, rej) => { const t = setInterval(() => { if (shouldStop()) { clearInterval(t); rej(new Error('Cancelled')); } }, 250); job.finally(() => clearInterval(t)); });
+  const { data } = await Promise.race([job, timeout, cancelled]);
+  if (shouldStop()) throw new Error('Cancelled');
   return data.text;
 }
 
@@ -62,24 +66,26 @@ export function kindOf(file) {
 }
 
 // Main entry: returns { text, pairs } — pairs are ready-made cards from tables
-export async function extractFromFiles(files, onProgress = () => { }) {
+export async function extractFromFiles(files, onProgress = () => { }, shouldStop = () => false) {
   let text = '', pairs = [];
   for (let i = 0; i < files.length; i++) {
+    if (shouldStop()) throw new Error('Cancelled');
     const f = files[i];
     const k = kindOf(f);
-    const step = (p, label) => onProgress((i + Math.min(1, p)) / files.length, files.length > 1 ? `File ${i + 1}/${files.length}: ${label}` : label);
+    const step = (p, label) => { if (!shouldStop()) onProgress((i + Math.min(1, p)) / files.length, files.length > 1 ? `File ${i + 1}/${files.length}: ${label}` : label); };
     if (f.size > MAX_MB * 1024 * 1024) throw new Error(`${f.name} is bigger than ${MAX_MB} MB.`);
     if (k === 'old') throw new Error(`${f.name} is an old Office format. Open it and "Save as" .${{ ppt: 'pptx', doc: 'docx', xls: 'xlsx' }[ext(f.name)]} first.`);
     if (k === 'unknown') throw new Error(`${f.name}: this file type isn't supported yet.`);
     step(0.02, `Opening ${f.name}…`);
     let out;
-    if (k === 'image') out = { text: await ocrImage(f, step) };
-    else if (k === 'pdf') out = await readPdf(f, step);
+    if (k === 'image') out = { text: await ocrImage(f, step, 'Reading photo', shouldStop) };
+    else if (k === 'pdf') out = await readPdf(f, step, shouldStop);
     else if (k === 'pptx') out = await readPptx(f, step);
     else if (k === 'docx') out = await readDocx(f, step);
     else if (k === 'xlsx') out = await readXlsx(f, step);
     else if (k === 'csv') out = readCsv(await f.text());
     else out = { text: await f.text() };
+    if (shouldStop()) throw new Error('Cancelled');
     if (out.text) text += (text ? '\n\n' : '') + out.text.trim();
     if (out.pairs) pairs = pairs.concat(out.pairs);
   }
@@ -92,12 +98,13 @@ function tidy(t) {
 }
 
 // ---------- PDF ----------
-async function readPdf(file, step) {
+async function readPdf(file, step, shouldStop = () => false) {
   const lib = await pdfjs();
   const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
   const pages = [];
   let chars = 0;
   for (let p = 1; p <= pdf.numPages; p++) {
+    if (shouldStop()) throw new Error('Cancelled');
     const page = await pdf.getPage(p);
     const tc = await page.getTextContent();
     let line = '', lastY = null, out = '';
@@ -116,11 +123,12 @@ async function readPdf(file, step) {
     const n = Math.min(pdf.numPages, MAX_OCR_PAGES);
     let ocr = '';
     for (let p = 1; p <= n; p++) {
+      if (shouldStop()) throw new Error('Cancelled');
       const page = await pdf.getPage(p);
       const vp = page.getViewport({ scale: 2 });
       const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
       await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-      ocr += await ocrImage(c, q => step((p - 1 + q) / n, ''), `Scanning page ${p} of ${n}`) + '\n\n';
+      ocr += await ocrImage(c, q => step((p - 1 + q) / n, ''), `Scanning page ${p} of ${n}`, shouldStop) + '\n\n';
     }
     return { text: ocr + (pdf.numPages > n ? `\n(Only the first ${n} pages were scanned.)` : '') };
   }

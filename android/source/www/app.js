@@ -985,11 +985,16 @@ async function scan(stepName = 'capture') {
       $$('input[type=file]').forEach(i => i.disabled = true);
       const kinds = [...new Set(files.map(kindOf))];
       const what = isPhoto ? (files.length > 1 ? `${files.length} photos` : 'your photo') : files.length > 1 ? `${files.length} files` : (kinds[0] === 'pdf' ? 'your PDF' : kinds[0] === 'pptx' ? 'your PowerPoint' : kinds[0] === 'docx' ? 'your Word file' : 'your file');
-      const b = busy(`Reading ${what}…`, files.length === 1 ? files[0].name : '', { tips: ['Getting the text out…', 'Almost there, hang on!', 'Big files take a little longer 📚'] });
-      const step = (p, label) => { b.set(p, label); progress(p, label); };
+      let cancelled = false;
+      const b = busy(`Reading ${what}…`, files.length === 1 ? files[0].name : '', {
+        tips: ['Getting the text out…', 'Almost there, hang on!', 'Big files take a little longer 📚'],
+        onCancel: () => { cancelled = true; },
+      });
+      const step = (p, label) => { if (!cancelled && !b.cancelled) { b.set(p, label); progress(p, label); } };
       let ok = false;
       try {
-        const { text, pairs } = await extractFromFiles(files, step);
+        const { text, pairs } = await extractFromFiles(files, step, () => cancelled || b.cancelled);
+        if (cancelled || b.cancelled) throw new Error('Cancelled');
         ok = true; await b.done();
         db.logEvent('file_imported', { files: files.length, types: [...new Set(files.map(kindOf))].join(','), pairs: pairs.length, chars: text.length });
         if (pairs.length) {
@@ -1001,7 +1006,11 @@ async function scan(stepName = 'capture') {
         } else { scanState.text = text; go('scan/text'); }
       } catch (e) {
         if (!ok) await b.done(false);
-        toast(e.message || 'Could not read that file.', 'error');
+        if ((e && e.message === 'Cancelled') || cancelled || b.cancelled) {
+          toast('Scan cancelled.', 'info');
+        } else {
+          toast(e.message || 'Could not read that file.', 'error');
+        }
         $$('input[type=file]').forEach(i => i.disabled = false);
         $('#pb')?.classList.add('hidden'); $('#pt')?.classList.add('hidden'); $('#sl')?.classList.add('hidden');
       }
