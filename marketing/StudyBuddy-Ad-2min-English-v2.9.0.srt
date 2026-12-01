@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:05,200
+Still cramming at 2:00 AM? Reading for hours and still forgetting everything?
+
+2
+00:00:05,200 --> 00:00:10,000
+Meet Grabby, your all-in-one Study Buddy. 100% free and offline-ready!
+
+3
+00:00:10,000 --> 00:00:16,000
+Start every day with Grabby cheering you on. Track streaks, XP levels, coins, and energy.
+
+4
+00:00:16,000 --> 00:00:22,000
+Complete Daily Quests and open your Daily Chest to build effortless study habits.
+
+5
+00:00:22,000 --> 00:00:28,500
+Snap a photo of your notebook or import PDF, PowerPoint, Word, and Excel files.
+
+6
+00:00:28,500 --> 00:00:35,000
+Smart AI online and Grabby's Brain offline turn your notes into flashcards in seconds.
+
+7
+00:00:35,000 --> 00:00:41,500
+Turn boring review into a fast arcade game with 60-Second Blitz combos!
+
+8
+00:00:41,500 --> 00:00:48,000
+Master 7 fun study modes including Write Mode, Match Game, Mock Exams, and Beat My Score!
+
+9
+00:00:48,000 --> 00:00:54,500
+Need motivation? The Surprise Study Alarm rings at a random time in your study window.
+
+10
+00:00:54,500 --> 00:01:01,000
+Answer your weakest flashcards right to stop it, or toggle it off anytime in Settings.
+
+11
+00:01:01,000 --> 00:01:07,500
+Lock in with Focus Center and 11 built-in offline soundscapes like Rain, Cafe, Forest, and Fire.
+
+12
+00:01:07,500 --> 00:01:14,000
+Switch on distraction-free Ghost Mode, Commute Audio Mode, and Bedtime 2-Minute Recaps.
+
+13
+00:01:14,000 --> 00:01:20,500
+Organize every deadline in Smart Study Planner with checklists, priorities, and Exam Countdowns.
+
+14
+00:01:20,500 --> 00:01:27,000
+Feeling overwhelmed? Study Rescue breaks heavy assignments into tiny steps, plus Brain Vault search.
+
+15
+00:01:27,000 --> 00:01:33,500
+Explore your Study Universe where every subject is a planet, and evolve Grabby across 4 paths!
+
+16
+00:01:33,500 --> 00:01:40,000
+Spend Study Coins to decorate Grabby's Cozy Study Room and unlock 8 Wardrobe outfits.
+
+17
+00:01:40,000 --> 00:01:45,500
+Watch your 12-Week Study Heatmap light up and crush Weekly Challenges.
+
+18
+00:01:45,500 --> 00:01:51,000
+Claim 16 Achievements from Common to Legendary and share your progress card PNG!
+
+19
+00:01:51,000 --> 00:02:00,000
+Study Buddy is 100% free and offline-ready on Android, Windows, and Web. Download now at grabbyapp.github.io/studybuddy-app!

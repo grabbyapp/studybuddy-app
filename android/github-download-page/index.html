@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Study Buddy — Download the App (Free &amp; Offline-Ready)</title>
+  <meta name="description" content="Download Study Buddy for Android, Windows, or Web. Turn notes, PDFs, and PowerPoints into flashcards, quizzes, 60s Blitz, Focus Center with 11 offline sounds, Study Planner, Surprise Alarm &amp; Grabby!">
+  <meta name="theme-color" content="#2563eb">
+  <meta property="og:title" content="Study Buddy — Study Smarter. Remember Better.">
+  <meta property="og:description" content="Free offline-first study app with Grabby! Scan notes into flashcards, 60s Blitz, Surprise Study Alarm, Focus Timer + 11 offline sounds, Planner &amp; Study Universe.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       Study Buddy Official Direct Download Page
+       100% locked to Study Buddy's original cartoon blue & white theme
+       ============================================================ */
+    :root {
+      --blue: #2563eb;
+      --blue-2: #3b82f6;
+      --blue-3: #60a5fa;
+      --sky: #dbeafe;
+      --sky-2: #eff6ff;
+      --navy: #1e3a8a;
+      --ink: #0f2a6b;
+      --line: #1e40af;
+      --white: #ffffff;
+      --muted: #5b6b9a;
+      --gold: #fbbf24;
+      --good: #16a34a;
+      --r: 22px;
+      --shadow: 0 5px 0 #b9cdf5;
+      --shadow-blue: 0 5px 0 #1e3a8a;
+      --font: 'Fredoka', 'Baloo 2', 'Nunito', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.5;
+      background:
+        radial-gradient(circle at 12px 12px, rgba(59, 130, 246, .09) 2.4px, transparent 2.8px) 0 0 / 26px 26px,
+        linear-gradient(180deg, #dbeafe 0%, #eff6ff 42%, #ffffff 100%);
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+
+    /* Floating decorative sky clouds */
+    .sky-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .cloud { position: absolute; background: #fff; border-radius: 99px; opacity: .75; filter: drop-shadow(0 4px 0 #dbe7fb); animation: drift linear infinite; }
+    .cloud::before, .cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+    .cloud::before { width: 50%; height: 140%; left: 15%; top: -58%; }
+    .cloud::after { width: 35%; height: 110%; right: 15%; top: -38%; }
+    .c1 { width: 130px; height: 38px; top: 9%; animation-duration: 62s; }
+    .c2 { width: 96px; height: 30px; top: 44%; animation-duration: 82s; animation-delay: -28s; }
+    .c3 { width: 150px; height: 42px; top: 76%; animation-duration: 94s; animation-delay: -56s; }
+    @keyframes drift { from { transform: translateX(-200px); } to { transform: translateX(calc(100vw + 220px)); } }
+    @media (max-width: 760px) { .sky-bg { display: none; } }
+
+    .wrap { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 0 18px; }
+
+    /* Sticky Top Header */
+    header.topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 0;
+      background: linear-gradient(rgba(219, 234, 254, .92) 78%, transparent);
+      backdrop-filter: blur(6px);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand img { width: 42px; height: 42px; border-radius: 13px; border: 2.5px solid var(--navy); box-shadow: 0 3px 0 var(--navy); }
+    .brand b { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+    .spacer { flex: 1; }
+
+    /* Cartoon Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      font-family: inherit; font-weight: 700; font-size: 17px;
+      padding: 14px 24px; border-radius: 18px;
+      border: 3px solid var(--navy);
+      background: var(--blue); color: #fff;
+      box-shadow: var(--shadow-blue);
+      cursor: pointer; text-decoration: none;
+      transition: transform .09s ease, box-shadow .09s ease, background .15s;
+    }
+    .btn:hover { background: var(--blue-2); }
+    .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--navy); }
+    .btn.lg { font-size: 19px; padding: 16px 28px; border-radius: 20px; }
+    .btn.white { background: #fff; color: var(--ink); border-color: var(--line); box-shadow: var(--shadow); }
+    .btn.white:hover { background: var(--sky-2); }
+    .btn.white:active { transform: translateY(4px); box-shadow: 0 1px 0 #b9cdf5; }
+    .btn.gold { background: var(--gold); color: var(--ink); border-color: var(--navy); box-shadow: var(--shadow-blue); }
+    .btn.sm { font-size: 14.5px; padding: 9px 15px; border-radius: 14px; border-width: 2.5px; box-shadow: 0 3px 0 var(--line); }
+    .btn .sub { display: block; font-size: 12px; font-weight: 600; opacity: .9; line-height: 1.15; text-align: left; }
+
+    /* Cartoon Cards & Pills */
+    .card {
+      background: #fff; border: 3px solid var(--line); border-radius: var(--r);
+      box-shadow: var(--shadow); padding: 20px;
+    }
+    .card.sky { background: var(--sky-2); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #fff; border: 2.5px solid var(--line); border-radius: 999px;
+      padding: 6px 14px; font-size: 13.5px; font-weight: 700; color: var(--navy);
+      box-shadow: 0 3px 0 #b9cdf5;
+    }
+    .pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px rgba(22, 163, 74, .22); }
+    .pill.gold { background: var(--gold); color: var(--ink); border-color: var(--navy); box-shadow: 0 3px 0 var(--navy); }
+
+    /* Hero */
+    .hero {
+      display: grid; grid-template-columns: 1.15fr .85fr; gap: 34px;
+      align-items: center; padding: 22px 0 42px;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 5.2vw, 54px); line-height: 1.05; margin: 14px 0 12px;
+      color: var(--ink); font-weight: 700; letter-spacing: -.02em;
+    }
+    .hero h1 em {
+      font-style: normal; color: var(--blue);
+      text-decoration: underline wavy var(--gold) 3.5px; text-underline-offset: 6px;
+    }
+    .lead { font-size: 17.5px; color: var(--muted); max-width: 520px; margin: 0 0 22px; }
+
+    .dl-box {
+      background: #fff; border: 3px solid var(--navy); border-radius: 26px;
+      box-shadow: 0 7px 0 #b9cdf5; padding: 18px; max-width: 530px;
+    }
+    .dl-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .dl-actions .btn.lg { flex: 1 1 250px; }
+    .dl-meta {
+      display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+      margin-top: 12px; font-size: 13.5px; color: var(--muted); font-weight: 600;
+    }
+    .dl-meta b { color: var(--ink); }
+    .dl-status {
+      margin-top: 12px; padding: 10px 14px; border-radius: 14px;
+      background: #f0fdf4; border: 2px solid var(--good); color: #14532d;
+      font-size: 14px; font-weight: 600; display: none;
+    }
+    .dl-status.show { display: block; animation: pop .3s cubic-bezier(.2, 1.4, .4, 1); }
+    @keyframes pop { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: none; } }
+
+    /* Hero Stage Preview (matches Study Buddy's Home stage!) */
+    .stage-wrap { display: flex; justify-content: center; }
+    .phone {
+      width: 300px; background: var(--ink); border-radius: 44px; padding: 12px;
+      border: 4px solid var(--navy);
+      box-shadow: 0 24px 50px rgba(15, 42, 107, .24), 0 0 0 4px rgba(255, 255, 255, .6);
+      transform: rotate(2deg); transition: transform .25s ease;
+    }
+    .phone:hover { transform: rotate(0deg) translateY(-4px); }
+    .phone-screen {
+      border-radius: 34px; overflow: hidden; padding: 18px 14px 16px;
+      background:
+        radial-gradient(circle at 10px 10px, rgba(59, 130, 246, .09) 2px, transparent 2.4px) 0 0 / 22px 22px,
+        linear-gradient(180deg, #e8f1ff 0%, #f6f9ff 65%, #fff 100%);
+    }
+    .mini-stage {
+      background: repeating-conic-gradient(from -10deg at 32% 52%, #3b82f6 0 15deg, #2563eb 15deg 30deg);
+      border: 3px solid var(--navy); border-radius: 22px; padding: 12px;
+      display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 0 var(--navy);
+    }
+    .grabby-bob { animation: bob 2.6s ease-in-out infinite; flex: none; }
+    @keyframes bob { 50% { transform: translateY(-5px); } }
+    .mini-bubble {
+      background: #fff; border: 2.5px solid var(--navy); border-radius: 14px;
+      padding: 8px 10px; font-size: 12.5px; font-weight: 700; color: var(--ink);
+      line-height: 1.25; box-shadow: 0 3px 0 var(--navy);
+    }
+    .mini-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .mini-chips span {
+      background: rgba(255, 255, 255, .2); border: 1.5px solid rgba(255, 255, 255, .55);
+      color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    }
+    .mini-card {
+      background: #fff; border: 2.5px solid var(--line); border-radius: 18px;
+      padding: 11px 12px; margin-top: 10px; box-shadow: 0 4px 0 #b9cdf5;
+    }
+    .mini-card small { color: var(--muted); font-size: 11.5px; display: block; }
+    .mini-bar { height: 8px; border-radius: 99px; background: var(--sky); overflow: hidden; margin-top: 6px; }
+    .mini-bar i { display: block; height: 100%; width: 82%; background: var(--good); border-radius: 99px; }
+    .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+    .mini-tile {
+      background: var(--sky-2); border: 2px solid var(--line); border-radius: 14px;
+      padding: 8px 4px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--ink);
+      box-shadow: 0 3px 0 #b9cdf5;
+    }
+    .mini-tile b { display: block; font-size: 18px; line-height: 1.1; margin-bottom: 2px; }
+
+    /* Sections */
+    section { padding: 34px 0; }
+    .sec-head { text-align: center; max-width: 640px; margin: 0 auto 24px; }
+    .sec-head h2 { font-size: clamp(25px, 4vw, 34px); margin: 0 0 6px; color: var(--ink); }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 16px; }
+
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .feat .ic {
+      width: 48px; height: 48px; border-radius: 16px;
+      background: var(--sky); border: 2.5px solid var(--line);
+      display: grid; place-items: center; font-size: 24px; margin-bottom: 10px;
+      box-shadow: 0 3px 0 #b9cdf5;
+    }
+    .feat h3 { margin: 0 0 5px; font-size: 18px; color: var(--ink); }
+    .feat p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+    /* Install Steps */
+    .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .steps li {
+      counter-increment: s; background: #fff; border: 3px solid var(--line);
+      border-radius: 20px; box-shadow: var(--shadow);
+      padding: 15px 18px 15px 68px; position: relative;
+    }
+    .steps li::before {
+      content: counter(s); position: absolute; left: 16px; top: 15px;
+      width: 38px; height: 38px; border-radius: 13px;
+      background: var(--blue); border: 2.5px solid var(--navy); color: #fff;
+      font-weight: 700; font-size: 18px; display: grid; place-items: center;
+      box-shadow: 0 3px 0 var(--navy);
+    }
+    .steps b { font-size: 16.5px; color: var(--ink); }
+    .steps span { display: block; color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+
+    .tip-box {
+      margin-top: 16px; padding: 14px 18px; border-radius: 18px;
+      background: #fffbeb; border: 2.5px solid var(--gold); color: #78500a;
+      font-size: 14.5px; font-weight: 500;
+    }
+
+    /* FAQ */
+    .faq details {
+      background: #fff; border: 2.5px solid var(--line); border-radius: 18px;
+      box-shadow: var(--shadow); padding: 14px 18px; margin-bottom: 12px;
+    }
+    .faq summary { font-weight: 700; font-size: 16px; cursor: pointer; color: var(--ink); }
+    .faq p { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; }
+
+    /* Bottom CTA */
+    .final {
+      text-align: center; border-radius: 28px; padding: 38px 22px; margin: 18px 0 34px;
+      background: repeating-conic-gradient(from -10deg at 50% 60%, #3b82f6 0 15deg, #2563eb 15deg 30deg);
+      border: 3.5px solid var(--navy); box-shadow: 0 8px 0 var(--navy); color: #fff;
+    }
+    .final h2 { margin: 8px 0 6px; font-size: clamp(26px, 4.4vw, 36px); -webkit-text-stroke: 2px var(--navy); paint-order: stroke fill; text-shadow: 0 4px 0 var(--navy); }
+    .final p { margin: 0 0 22px; color: #eff6ff; font-size: 16.5px; }
+
+    footer { text-align: center; color: var(--muted); font-size: 13.5px; padding: 6px 0 40px; }
+    footer b { color: var(--ink); }
+
+    @media (max-width: 840px) {
+      .hero { grid-template-columns: 1fr; text-align: center; gap: 26px; padding-top: 10px; }
+      .lead, .dl-box { margin-left: auto; margin-right: auto; }
+      .dl-meta { justify-content: center; }
+      .grid3 { grid-template-columns: 1fr; }
+      .phone { width: 286px; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-bg" aria-hidden="true">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#top">
+        <img src="icon.svg" alt="Study Buddy icon">
+        <b>Study Buddy</b>
+      </a>
+      <span class="spacer"></span>
+      <a class="btn white sm" href="https://melodic-mousse-4aeab3.netlify.app/" target="_blank" rel="noopener">🌐 Web App</a>
+      <a class="btn sm" href="#download-now" data-dl="apk">⬇️ Download</a>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <div class="hero">
+        <div>
+          <span class="pill"><span class="dot"></span> Free · 100% Offline-Ready</span>
+          <h1>Study smarter with <em>Grabby</em>, your Study Buddy!</h1>
+          <p class="lead">Scan notes, PDFs, or PowerPoints into instant flashcards &amp; quizzes. Stay locked in with 11 offline focus sounds, a Surprise Study Alarm, Smart Planner, and Grabby's cozy Study World.</p>
+
+          <div class="dl-box" id="download-now">
+            <div class="dl-actions">
+              <a class="btn lg" id="dlApk" data-dl="apk" href="https://github.com/grabbyapp/studybuddy-app/releases/latest/download/StudyBuddy.apk" download="StudyBuddy.apk">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                <span>Download for Android<small class="sub" id="apkSub">Direct APK download · Free</small></span>
+              </a>
+              <a class="btn white" id="dlWin" data-dl="exe" style="display:none" href="#" download>
+                <span>💻 Windows (.exe)<small class="sub" id="winSub">Desktop app</small></span>
+              </a>
+              <a class="btn white" href="#install">📲 How to install</a>
+            </div>
+            <div class="dl-meta">
+              <span>Version <b id="ver">2.9.0</b></span>
+              <span>·</span>
+              <span id="size">~16 MB APK</span>
+              <span>·</span>
+              <span>Android 7.0+ &amp; Offline</span>
+            </div>
+            <div class="dl-status" id="dlStatus" role="status">
+              🎉 <b>Download started!</b> Check your phone's Downloads bar and tap <b>StudyBuddy.apk</b> to install.
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE-STYLE APP PREVIEW -->
+        <div class="stage-wrap" aria-hidden="true">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="mini-stage">
+                <img class="grabby-bob" src="icon.svg" width="70" height="70" style="border-radius:18px;border:2.5px solid #1e3a8a" alt="">
+                <div>
+                  <div class="mini-bubble">Let's make today count! 💙</div>
+                  <div class="mini-chips">
+                    <span>🔥 12 streak</span>
+                    <span>Lv. 5</span>
+                    <span>🪙 185</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mini-card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <b style="font-size:14px">Biology: Cell Structure</b>
+                  <span style="font-size:11.5px;font-weight:700;color:var(--good)">82% Fresh</span>
+                </div>
+                <small>Mitochondria — generates ATP energy</small>
+                <div class="mini-bar"><i></i></div>
+              </div>
+
+              <div class="mini-grid">
+                <div class="mini-tile"><b>📸</b>Scan</div>
+                <div class="mini-tile"><b>⚡</b>60s Blitz</div>
+                <div class="mini-tile"><b>🎧</b>11 Sounds</div>
+                <div class="mini-tile"><b>⏰</b>Alarm</div>
+                <div class="mini-tile"><b>📋</b>Planner</div>
+                <div class="mini-tile"><b>🪐</b>Universe</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEATURES -->
+      <section>
+        <div class="sec-head">
+          <span class="pill gold">✨ ALL-IN-ONE STUDENT APP</span>
+          <h2 style="margin-top:10px">Everything you need to ace exams</h2>
+          <p>Zero ads, zero paywalls, and works even when your WiFi or data is off.</p>
+        </div>
+        <div class="grid3">
+          <div class="card feat">
+            <div class="ic">📸</div>
+            <h3>Scan &amp; Import Notes</h3>
+            <p>Snap photos with the live camera or import PDF, PowerPoint, Word, and Excel files. AI + Offline Brain builds flashcards in seconds.</p>
+          </div>
+          <div class="card feat">
+            <div class="ic">⚡</div>
+            <h3>7 Fun Study Modes</h3>
+            <p>Master lessons with Flashcards, Quizzes, 60-Second Blitz, Write Mode, Match Game, Timed Mock Exams, and Beat My Score challenges.</p>
+          </div>
+          <div class="card feat">
+            <div class="ic">⏰</div>
+            <h3>Surprise Study Alarm</h3>
+            <p>Rings at a random time inside your study window and won't stop until you answer your weakest flashcards right (with an Off switch in Settings).</p>
+          </div>
+          <div class="card feat">
+            <div class="ic">🎧</div>
+            <h3>Focus Center &amp; 11 Sounds</h3>
+            <p>Custom Pomodoro timer with 11 built-in offline soundscapes (Rain, Café, Forest, Ocean, Fire &amp; more), Ghost Mode, and Commute Audio.</p>
+          </div>
+          <div class="card feat">
+            <div class="ic">📋</div>
+            <h3>Smart Planner &amp; Rescue</h3>
+            <p>Manage deadlines with subtasks, Exam Countdown, rich autosaving notes in Brain Vault, and Study Rescue step-by-step timers.</p>
+          </div>
+          <div class="card feat">
+            <div class="ic">🪐</div>
+            <h3>Universe &amp; Grabby's Room</h3>
+            <p>Earn XP, level up, collect Study Coins, explore subject planets, decorate Grabby's cozy room, unlock outfits, and track your 12-week heatmap.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW TO INSTALL -->
+      <section id="install">
+        <div class="sec-head">
+          <h2>How to install on Android</h2>
+          <p>Takes less than 30 seconds — no Play Store account needed.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <b>Tap "Download for Android" above</b>
+            <span>The <b>StudyBuddy.apk</b> file downloads directly right away. If Chrome asks to confirm, tap <b>Download anyway</b>.</span>
+          </li>
+          <li>
+            <b>Open StudyBuddy.apk</b>
+            <span>Tap <b>Open</b> on the download notification, or open your phone's <b>Files / Downloads</b> folder.</span>
+          </li>
+          <li>
+            <b>Allow installing the app</b>
+            <span>If Android asks for permission, tap <b>Settings</b>, switch on <b>Allow from this source</b>, then go back and tap <b>Install</b>.</span>
+          </li>
+          <li>
+            <b>Open Study Buddy &amp; meet Grabby!</b>
+            <span>Create your free student account and start scanning notes. Future updates notify you right inside the app!</span>
+          </li>
+        </ol>
+        <div class="tip-box">
+          💡 <b>Already have Study Buddy installed?</b> Just install the new APK right over the old one — all your decks, streaks, XP, coins, and notes stay safely saved!
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="faq">
+        <div class="sec-head">
+          <h2>Quick Questions</h2>
+        </div>
+        <details>
+          <summary>Is Study Buddy really free?</summary>
+          <p>Yes! Study Buddy is 100% free for students with zero ads and zero subscriptions.</p>
+        </details>
+        <details>
+          <summary>Why does Android show a warning when installing an APK?</summary>
+          <p>Android shows that message for every app downloaded outside Google Play. Study Buddy is packed cleanly with everything inside the APK so it works fast and offline.</p>
+        </details>
+        <details>
+          <summary>Does it work without internet?</summary>
+          <p>Yes! Your flashcards, quizzes, 60s Blitz, Pomodoro timer, 11 soundscapes, planner, notes, Grabby's offline brain, and Study Room all work 100% offline. Changes sync automatically once you reconnect.</p>
+        </details>
+        <details>
+          <summary>What if I'm on iPhone or a laptop?</summary>
+          <p>You can open <a href="https://melodic-mousse-4aeab3.netlify.app/" target="_blank" rel="noopener"><b>Study Buddy Web App</b></a> on any browser — on iPhone Safari, tap <b>Share → Add to Home Screen</b> to install it like an app!</p>
+        </details>
+      </section>
+
+      <!-- FINAL CTA -->
+      <div class="final">
+        <img src="icon.svg" width="78" height="78" style="border-radius:20px;border:3px solid #1e3a8a;box-shadow:0 5px 0 #1e3a8a" alt="">
+        <h2>Ready to study smarter?</h2>
+        <p>Download Study Buddy now and let Grabby help you crush your next exam!</p>
+        <a class="btn gold lg" id="dlApkBottom" data-dl="apk" href="https://github.com/grabbyapp/studybuddy-app/releases/latest/download/StudyBuddy.apk" download="StudyBuddy.apk">
+          ⬇️ Download StudyBuddy.apk
+        </a>
+      </div>
+    </main>
+
+    <footer>
+      Made with 💙 by <b>Ronie Fuentenegra</b> · BSIT Student, Saint Mary's College of Labason, Inc.<br>
+      © <span id="yr">2026</span> Study Buddy · Study Smarter. Remember Better.
+    </footer>
+  </div>
+
+  <!-- Hidden iframe triggers clean direct file download without ever leaving this page -->
+  <iframe id="dlFrame" name="dlFrame" title="Download helper" style="display:none" aria-hidden="true"></iframe>
+
+  <script>
+    (function () {
+      document.getElementById('yr').textContent = new Date().getFullYear();
+      let apkUrl = 'https://github.com/grabbyapp/studybuddy-app/releases/latest/download/StudyBuddy.apk';
+      let exeUrl = '';
+
+      function startDirectDownload(url, kind) {
+        if (!url) return;
+        const status = document.getElementById('dlStatus');
+        if (status) {
+          status.innerHTML = kind === 'exe'
+            ? '🎉 <b>Windows download started!</b> Open the downloaded <b>.exe</b> file once it finishes.'
+            : '🎉 <b>Download started!</b> Check your phone\'s Downloads bar and tap <b>StudyBuddy.apk</b> to install.';
+          status.classList.add('show');
+        }
+        // Trigger direct download via hidden iframe + anchor fallback so user stays right on this page
+        const a = document.createElement('a');
+        a.href = url;
+        a.rel = 'noopener';
+        a.setAttribute('download', kind === 'exe' ? 'StudyBuddy.exe' : 'StudyBuddy.apk');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      document.querySelectorAll('[data-dl="apk"]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          startDirectDownload(apkUrl, 'apk');
+        });
+      });
+
+      const winBtn = document.getElementById('dlWin');
+      if (winBtn) {
+        winBtn.addEventListener('click', e => {
+          e.preventDefault();
+          startDirectDownload(exeUrl, 'exe');
+        });
+      }
+
+      // Fetch latest release asset URLs & real size/version automatically
+      fetch('https://api.github.com/repos/grabbyapp/studybuddy-app/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+        .then(r => r.ok ? r.json() : null)
+        .then(rel => {
+          if (!rel) return;
+          const ver = String(rel.tag_name || '').replace(/^v/i, '');
+          if (ver) document.getElementById('ver').textContent = ver;
+
+          const assets = Array.isArray(rel.assets) ? rel.assets : [];
+          const apk = assets.find(a => /\.apk$/i.test(a.name || ''));
+          if (apk && apk.browser_download_url) {
+            apkUrl = apk.browser_download_url;
+            document.getElementById('dlApk').href = apkUrl;
+            document.getElementById('dlApkBottom').href = apkUrl;
+            const mb = apk.size / (1024 * 1024);
+            document.getElementById('size').textContent = (mb < 1 ? Math.round(apk.size / 1024) + ' KB' : mb.toFixed(1) + ' MB') + ' APK';
+            const when = new Date(apk.updated_at || rel.published_at);
+            document.getElementById('apkSub').textContent = 'v' + (ver || '2.9.0') + ' · Updated ' + when.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+          }
+
+          // If a Windows .exe asset is also attached to the release, automatically show the direct Windows button too!
+          const exe = assets.find(a => /setup.*\.exe$/i.test(a.name || '')) || assets.find(a => /\.exe$/i.test(a.name || ''));
+          if (exe && exe.browser_download_url && winBtn) {
+            exeUrl = exe.browser_download_url;
+            winBtn.href = exeUrl;
+            winBtn.style.display = 'inline-flex';
+            const mb = (exe.size / (1024 * 1024)).toFixed(1);
+            document.getElementById('winSub').textContent = 'Direct .exe · ' + mb + ' MB';
+          }
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.grabbyapp.studybuddy",
+      "sha256_cert_fingerprints": [
+        "49:B5:4E:69:00:61:06:2E:AA:92:7A:59:3E:42:5A:35:01:23:18:7C:7F:11:12:98:7C:39:14:E5:F8:DD:5D:10"
+      ]
+    }
+  }
+]

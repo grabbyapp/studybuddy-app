@@ -1,0 +1,58 @@
+{
+  "name": "study-buddy-app",
+  "version": "2.9.0",
+  "description": "Study Buddy — offline-first flashcards, quizzes, mock exams, Pomodoro timer, and surprise study alarm (Web + Windows Desktop + Android).",
+  "main": "desktop/main.js",
+  "author": "Ronie Fuentenegra",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node scripts/smoke.js",
+    "dev:web": "node scripts/serve-web.js",
+    "sync:android": "node scripts/sync-android.js",
+    "gen:android": "python android/gen.py",
+    "gen:icons": "electron scripts/generate-icons.js",
+    "build:win": "electron-builder --win",
+    "build:win:portable": "electron-builder --win portable",
+    "build:win:dir": "electron-builder --win --dir"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.grabbyapp.studybuddy",
+    "productName": "Study Buddy",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "desktop/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "desktop/icon.ico",
+      "uninstallerIcon": "desktop/icon.ico",
+      "installerHeaderIcon": "desktop/icon.ico"
+    }
+  }
+}

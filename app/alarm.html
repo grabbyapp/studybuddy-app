@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Study Buddy alarm</title>
+  <meta name="theme-color" content="#1e3a8a">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background: #1e3a8a; }
+    .alarm-screen { padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom)); }
+    .clock { font-size: 54px; font-weight: 700; line-height: 1; margin-top: 4px; -webkit-text-stroke: 2px #0f2a6b; paint-order: stroke fill; text-shadow: 0 4px 0 #0f2a6b; }
+    .wrongs { color: #fecaca; font-weight: 700; min-height: 20px; margin-top: 6px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="alarm-screen" id="a"></div>
+  <script type="module">
+    // The Android phone alarm screen. Android plays the ringtone at full volume
+    // and keeps ringing until the student answers enough questions correctly.
+    import { mascot, esc, confetti, shuffle } from './ui.js';
+    import { fallbackQuestions } from './alarm.js';
+    const B = window.AlarmBridge;
+    let data = { need: 3, test: false, name: 'there', questions: [] };
+    try { data = Object.assign(data, JSON.parse(B.getData() || '{}')); } catch { }
+    const need = Math.max(1, +data.need || 3);
+    let qs = shuffle((data.questions || []).filter(q => q && q.opts && q.opts.length >= 2));
+    if (qs.length < need + 3) qs = qs.concat(fallbackQuestions(12));
+    let correct = 0, wrong = 0, qi = 0;
+    const el = document.getElementById('a');
+    const time = () => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+    function draw() {
+      const q = qs[qi % qs.length];
+      el.innerHTML = `
+        <div class="clock">${time()}</div>
+        <div class="waves">${mascot('alarm', 128)}</div>
+        <h1>${data.test ? 'Test alarm!' : `Wake up, ${esc(data.name)}!`}</h1>
+        <p style="margin:6px 0 0;opacity:.95">Answer <b>${need}</b> correctly to stop the alarm</p>
+        <div class="dots">${Array.from({ length: need }, (_, i) => `<i class="${i < correct ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="panel"><div class="q-head" style="min-height:70px">${esc(q.q)}</div>
+          ${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="letter">${'ABCD'[k] || '•'}</span><span>${esc(o)}</span></button>`).join('')}</div>
+        <div class="wrongs">${wrong ? `❌ ${wrong} wrong — keep trying!` : ''}</div>
+        <p class="alarm-lock">🔒 No snooze, no dismiss. Only the right answer stops Grabby!</p>`;
+      el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        el.querySelectorAll('.opt').forEach(x => x.disabled = true);
+        el.querySelectorAll('.opt')[q.ans].classList.add('correct');
+        if (+b.dataset.k === q.ans) correct++; else { b.classList.add('wrong'); wrong++; }
+        qi++;
+        try { B.progress(correct, wrong); } catch { }
+        setTimeout(() => correct >= need ? win() : draw(), 650);
+      });
+    }
+    function win() {
+      // Send the real required score and snooze count so the app and admin can audit the result.
+      try { B.done(JSON.stringify({ correct, total: qi, need, snoozes: 0 })); } catch { }
+      confetti(80);
+      el.innerHTML = `<div class="clock">${time()}</div><div class="waves">${mascot('cheer', 150)}</div><h1>Alarm stopped! 🎉</h1>
+        <p>You got ${correct} right${wrong ? ` and missed ${wrong}` : ''}. +${correct * 5} XP</p>
+        <div class="panel"><button class="btn block" id="st" style="margin-bottom:10px">🃏 Keep studying</button>
+        <button class="btn white block" id="op" style="margin-bottom:10px">🏠 Open Study Buddy</button>
+        <button class="btn ghost block" id="dn">I'm awake, thanks!</button></div>`;
+      document.getElementById('st').onclick = () => B.openApp('study');
+      document.getElementById('op').onclick = () => B.openApp('home');
+      document.getElementById('dn').onclick = () => B.close();
+    }
+    draw();
+    setInterval(() => { const c = el.querySelector('.clock'); if (c) c.textContent = time(); }, 15000);
+  </script>
+</body>
+</html>

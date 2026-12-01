@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+__pycache__/
+*.pyc
+
+marketing/StudyBuddy-Ad-2min-English-v2.9.0.mp4
