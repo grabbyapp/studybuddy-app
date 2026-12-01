@@ -1016,7 +1016,7 @@ async function scan(stepName = 'capture') {
         $('#pb')?.classList.add('hidden'); $('#pt')?.classList.add('hidden'); $('#sl')?.classList.add('hidden');
       }
     };
-    $$('#cam, #gal, #fl').forEach(i => i.onchange = e => { stopLiveCam(); onFiles([...e.target.files]); });
+    $$('#cam, #gal, #fl').forEach(i => i.onchange = e => { const files = [...e.target.files]; e.target.value = ''; stopLiveCam(); onFiles(files); });
     const shutter = $('#shutterBtn');
     if (shutter) {
       const resetVf = () => {

@@ -34,9 +34,6 @@ export async function ocrImage(img, onProgress = () => { }, label = 'Reading pho
   const T = await tesseract();
   if (shouldStop()) throw new Error('Cancelled');
   const job = T.recognize(img, 'eng', {
-    workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
-    langPath: 'https://tessdata.projectnaptha.com/4.0.0',
-    corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
     logger: m => {
       if (shouldStop()) return;
       const p = typeof m.progress === 'number' ? m.progress : 0;
