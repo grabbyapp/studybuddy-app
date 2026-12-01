@@ -14,8 +14,8 @@ permissions:
 
 env:
   SITE: https://melodic-mousse-4aeab3.netlify.app
-  VERSION_NAME: "2.9.1"
-  VERSION_CODE: "13"
+  VERSION_NAME: "2.9.2"
+  VERSION_CODE: "14"
 
 jobs:
   build:
@@ -4605,7 +4605,7 @@ jobs:
           body: |
             Study Buddy for Android, the full app. Everything is inside the APK and runs on your phone.
             Download **StudyBuddy.apk** below and open it on your phone.
-            New in 2.9.1 (V2 Master Upgrade):
+            New in 2.9.2 (V2 Master Upgrade):
             - XP Levels, Study Coins, Buddy Evolution (4 paths & 4 stages), Weekly Challenges, and full 16-Achievement Gallery (Common/Rare/Epic/Legendary).
             - Smart Study Planner (tasks, subtasks, priority, due dates) + Study Rescue step-by-step timer + Dream Mode nightly journal.
             - Personal Study Notes (autosave, tags, local summary, 1-tap Make Flashcards) + Brain Vault unified search + Memory Revival hub.

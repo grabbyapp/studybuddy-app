@@ -1,6 +1,6 @@
 {
   "name": "study-buddy-app",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "description": "Study Buddy — offline-first flashcards, quizzes, mock exams, Pomodoro timer, and surprise study alarm (Web + Windows Desktop + Android).",
   "main": "desktop/main.js",
   "author": "Ronie Fuentenegra",

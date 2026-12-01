@@ -726,7 +726,7 @@ async function notes() {
         <button class="btn small" data-go="scan">${icon('camera', 16)} Scan / Import</button>
         <button class="btn small white" id="newd">${icon('plus', 16)} New deck</button>
       </div>
-      <button class="btn small ghost block" id="bulkN" style="margin-top:8px">${icon('file', 16)} Bulk paste notes</button>`,
+      <button class="btn small white block" id="bulkN" style="margin-top:8px">${icon('file', 16)} Bulk paste notes (Question - Answer)</button>`,
   });
   $('#newd').onclick = () => deckForm();
   $('#bulkN').onclick = () => bulkPasteModal();
@@ -781,7 +781,7 @@ async function deck(id) {
         <button data-go="quiz/${id}">${icon('quiz', 22)}<span>Quiz</span></button>
         <button data-go="write/${id}">${icon('edit', 22)}<span>Write</span></button>
         <button id="add">${icon('plus', 22)}<span>Card</span></button>
-        <button id="bulk">${icon('file', 22)}<span>Paste</span></button></div>
+        <button id="bulk">${icon('file', 22)}<span>Bulk</span></button></div>
       ${cards.length ? `<div class="row" style="gap:8px;margin-bottom:14px">
         <button class="btn small ghost block" data-go="match/${id}">${icon('grid', 15)} Match</button>
         <button class="btn small ghost block" data-go="blitz/${id}">${icon('bolt', 15)} Blitz</button>
@@ -790,7 +790,7 @@ async function deck(id) {
         <button class="star-btn ${stars.has(c.id) ? 'on' : ''}" data-st="${c.id}" aria-label="Star card">${stars.has(c.id) ? '⭐' : '☆'}</button>
         <button class="icon-btn sm" data-ed="${c.id}" aria-label="Edit card">${icon('edit', 15)}</button></div>
         <div class="muted">${esc(c.back)}</div></div>`).join('')}</div>` :
-        `<div class="card empty">${mascot('wave', 80)}<p>No cards in this deck yet.</p></div>`}
+        `<div class="card empty">${mascot('wave', 80)}<p>No cards in this deck yet.</p><button class="btn small" id="bulkEmpty" style="margin-top:10px">${icon('file', 16)} Bulk paste notes</button></div>`}
       <button class="btn danger block" id="del" style="margin-top:6px">${icon('trash', 16)} Delete deck</button>`,
   });
   $$('[data-st]').forEach(b => b.onclick = () => {
@@ -822,6 +822,7 @@ async function deck(id) {
   };
   $('#add').onclick = () => edit(null);
   $('#bulk').onclick = () => bulkPasteModal(id, d.title);
+  const be = $('#bulkEmpty'); if (be) be.onclick = () => bulkPasteModal(id, d.title);
   $$('[data-ed]').forEach(b => b.onclick = () => edit(cards.find(c => c.id === b.dataset.ed)));
   $('#ren').onclick = () => {
     const m = modal(`<h2>Edit deck</h2><label for="rt">Title</label><input type="text" id="rt" value="${esc(d.title)}" placeholder="Enter the deck title">
