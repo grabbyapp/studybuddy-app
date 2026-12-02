@@ -37,12 +37,13 @@ patch("importer.js", "'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pd
       "new URL('vendor/pdf.worker.min.js', location.href).href")
 patch("importer.js", "'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'", "'vendor/jszip.min.js'")
 patch("importer.js", "'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'", "'vendor/tesseract/tesseract.min.js'")
-patch("importer.js", "await T.recognize(img, 'eng', {",
-      "await T.recognize(img, 'eng', {\n"
-      "    workerPath: new URL('vendor/tesseract/worker.min.js', location.href).href,\n"
-      "    corePath: new URL('vendor/tesseract/', location.href).href,\n"
-      "    langPath: new URL('vendor/tesseract/lang', location.href).href,\n"
-      "    workerBlobURL: false,\n")
+patch("importer.js", "worker = await T.createWorker('eng', 1, {\n      logger:",
+      "worker = await T.createWorker('eng', 1, {\n"
+      "      workerPath: new URL('vendor/tesseract/worker.min.js', location.href).href,\n"
+      "      corePath: new URL('vendor/tesseract/', location.href).href,\n"
+      "      langPath: new URL('vendor/tesseract/lang', location.href).href,\n"
+      "      workerBlobURL: false,\n"
+      "      logger:")
 
 # Pages: bundled font + phone helpers (loaded before the app starts)
 for page, module in (("index.html", '<script type="module" src="app.js"></script>'),

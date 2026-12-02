@@ -219,12 +219,13 @@ jobs:
                 "new URL('vendor/pdf.worker.min.js', location.href).href")
           patch("importer.js", "'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'", "'vendor/jszip.min.js'")
           patch("importer.js", "'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'", "'vendor/tesseract/tesseract.min.js'")
-          patch("importer.js", "await T.recognize(img, 'eng', {",
-                "await T.recognize(img, 'eng', {\n"
-                "    workerPath: new URL('vendor/tesseract/worker.min.js', location.href).href,\n"
-                "    corePath: new URL('vendor/tesseract/', location.href).href,\n"
-                "    langPath: new URL('vendor/tesseract/lang', location.href).href,\n"
-                "    workerBlobURL: false,\n")
+          patch("importer.js", "worker = await T.createWorker('eng', 1, {\n      logger:",
+                "worker = await T.createWorker('eng', 1, {\n"
+                "      workerPath: new URL('vendor/tesseract/worker.min.js', location.href).href,\n"
+                "      corePath: new URL('vendor/tesseract/', location.href).href,\n"
+                "      langPath: new URL('vendor/tesseract/lang', location.href).href,\n"
+                "      workerBlobURL: false,\n"
+                "      logger:")
 
           # Pages: bundled font + phone helpers (loaded before the app starts)
           for page, module in (("index.html", '<script type="module" src="app.js"></script>'),
@@ -2154,7 +2155,7 @@ jobs:
           set -e
           W=app/src/main/assets/www
           base64 -d <<'SB_WWW_TAR_END' | tar -xzf - -C "$W"
-          H4sIANpxD2sC/+y9e3McSXInOH+3WX+HIJozVTWsKrxIkA2QoEAQ3aTEB4ZAT88chyKzqrJQ2cjKLGZm4dFQrfWa1mS3tjKNdkZr
+          H4sIAKFyD2sC/+y9e3McSXInOH+3WX+HIJozVTWsKrxIkA2QoEAQ3aTEB4ZAT88chyKzqrJQ2cjKLGZm4dFQrfWa1mS3tjKNdkZr
           ttJJ13u6PWlNd2unO1u7Xbv7b++b9Be4+QjnP/eIyMhHFcB+aFc73dIQWZnx9PDw8Fe4d5e7y7+z75098r2Bn/zgO/lvRf6b93dl
           Zf1m/oz3qytrq2s/UGc/+Af4b5pmXkLd/+C387+1O2qcBWP/3urtD2/d/nBlbW29e/vmyp211dX3fvD9f//N/xdEA/+sO8rG4XfX
           Bzb1xsbGvP2/dnN95Qert9ZX1tZX1zbW8P727dsbP1Ar3+//7/y/u9cePt89/Pn+ngIObL93F39U6EVH95b8aAkv6GTYfk+pu2M/
