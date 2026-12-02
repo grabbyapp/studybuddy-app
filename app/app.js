@@ -160,11 +160,12 @@ function authScreen(mode = 'login') {
     <div class="card pop">
       <div class="seg" style="margin-bottom:6px"><button type="button" class="${!signup ? 'on' : ''}" data-m="login">Log in</button><button type="button" class="${signup ? 'on' : ''}" data-m="signup">Sign up</button></div>
       <form id="f" autocomplete="on">
-        ${signup ? `<label for="fn">Full name</label><input type="text" id="fn" name="full_name" required autocomplete="name" placeholder="Enter your full name">
+        ${signup ? `<div class="grid2"><div><label for="fn1">First name</label><input type="text" id="fn1" name="first_name" required autocomplete="given-name" placeholder="First name"></div><div><label for="ln1">Last name</label><input type="text" id="ln1" name="last_name" required autocomplete="family-name" placeholder="Last name"></div></div>
+        <label for="mi1">Middle initial <small class="muted">(optional)</small></label><input type="text" id="mi1" name="middle_initial" maxlength="4" placeholder="M.I." style="max-width:120px">
         <label for="sch">School</label>${schoolField('sch', '')}
         <div class="grid2">
-          <div><label for="yl">Grade / Year level</label><select id="yl" name="year_level" required>${YEAR_LEVELS.map(y => `<option value="${esc(y)}">${esc(y || 'Select level')}</option>`).join('')}</select></div>
-          <div><label for="mj">Course / Strand</label><input type="text" id="mj" name="major" list="sb-courses" placeholder="e.g. BSIT, STEM"></div>
+          <div><label for="mj">Course / Strand</label><input type="text" id="mj" name="major" list="sb-courses" placeholder="e.g. BSIT, STEM" required></div>
+          <div><label for="yl">Year level</label><select id="yl" name="year_level" required>${YEAR_LEVELS.map(y => `<option value="${esc(y)}">${esc(y || 'Select level')}</option>`).join('')}</select></div>
         </div>${courseDatalist()}` : ''}
         <label for="em">Email</label><input type="email" id="em" name="email" required autocomplete="email" placeholder="Enter your email">
         <label for="pw">Password</label>
@@ -225,7 +226,11 @@ function authScreen(mode = 'login') {
     const btn = e.target.querySelector('button.btn'); btn.disabled = true;
     const label = btn.innerHTML; btn.innerHTML = `<span class="spin" aria-hidden="true"></span> ${signup ? 'Creating your account…' : 'Logging in…'}`;
     try {
-      if (signup) await db.signUp({ email: f.email, password: f.password, full_name: f.full_name.trim(), school: f.school.trim(), year_level: f.year_level.trim(), major: (f.major || '').trim() });
+      if (signup) {
+        const mi = (f.middle_initial || '').trim();
+        const full_name = joinName(f.first_name, mi, f.last_name);
+        await db.signUp({ email: f.email, password: f.password, full_name, first_name: f.first_name.trim(), last_name: f.last_name.trim(), middle_initial: mi, school: f.school.trim(), year_level: f.year_level.trim(), major: (f.major || '').trim() });
+      }
       else await db.signIn(f.email, f.password);
       setMood('love');
       P = null; await afterLogin();
@@ -382,6 +387,25 @@ async function onboarding(step = '1') {
   }
 }
 const first = () => (P?.full_name || 'there').split(' ')[0];
+
+// Split name fields for old profiles that only stored a full name.
+function nameParts(p = P) {
+  let first_name = p?.first_name || '';
+  let last_name = p?.last_name || '';
+  let middle_initial = p?.middle_initial || '';
+  if (!first_name && !last_name && p?.full_name) {
+    const bits = String(p.full_name).trim().split(/\s+/);
+    first_name = bits.shift() || '';
+    if (bits.length) last_name = bits.pop();
+    middle_initial = bits.join(' ').replace(/\./g, '').trim();
+  }
+  return { first_name, last_name, middle_initial };
+}
+function joinName(first_name, middle_initial, last_name) {
+  const mi = String(middle_initial || '').trim().replace(/\.+$/, '');
+  return [String(first_name || '').trim(), mi ? mi + '.' : '', String(last_name || '').trim()]
+    .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+}
 async function askNotify() {
   if (!('Notification' in window)) return toast('This browser does not support notifications.');
   const r = await Notification.requestPermission();
@@ -1877,15 +1901,17 @@ async function logout() { stopAudioStudy(); stopBlitz(); stopLiveCam(); stopResc
 // ============================================================ SETTINGS
 async function settings() {
   const sw = (id, on, label, sub) => `<label class="lrow"><span class="grow"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><span class="switch"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span></span></span></label>`;
+  const np = nameParts();
   view({
     title: 'Settings', back: 'profile',
     right: `<button class="icon-btn" id="save-top" aria-label="Save changes">${icon('check')}</button>`,
     body: `
       <h3 class="sec">Account</h3>
       <div class="card">
-        <label for="pn" style="margin-top:0">Full name</label><input type="text" id="pn" value="${esc(P.full_name || '')}" placeholder="Enter your full name">
+        <div class="grid2"><div><label for="pfn1" style="margin-top:0">First name</label><input type="text" id="pfn1" value="${esc(np.first_name)}" placeholder="First name" autocomplete="given-name"></div><div><label for="pln1" style="margin-top:0">Last name</label><input type="text" id="pln1" value="${esc(np.last_name)}" placeholder="Last name" autocomplete="family-name"></div></div>
+        <label for="pmi1">Middle initial <small class="muted">(optional)</small></label><input type="text" id="pmi1" maxlength="4" value="${esc(np.middle_initial)}" placeholder="M.I." style="max-width:120px">
         <label for="psc">School</label>${schoolField('psc', P.school)}
-        <label for="py">Grade / Year level</label><select id="py">${[...new Set([...YEAR_LEVELS, P.year_level || ''])].map(y => `<option value="${esc(y)}" ${P.year_level === y ? 'selected' : ''}>${esc(y || 'Select your year level')}</option>`).join('')}</select>
+        <label for="py">Year level</label><select id="py">${[...new Set([...YEAR_LEVELS, P.year_level || ''])].map(y => `<option value="${esc(y)}" ${P.year_level === y ? 'selected' : ''}>${esc(y || 'Select your year level')}</option>`).join('')}</select>
         <label for="pmaj">Course / Program / Strand</label><input type="text" id="pmaj" list="sb-courses" value="${esc(P.major || '')}" placeholder="e.g. BSIT, BSN, STEM, ABM">${courseDatalist()}
         <div class="muted small" style="margin-top:10px">Email: ${esc(P.email || '')}</div>
       </div>
@@ -2020,7 +2046,11 @@ async function settings() {
   const doSave = async () => {
     try {
       await saveAlarmFields();
-      const patch = { full_name: $('#pn').value.trim() || P.full_name, school: $('#psc').value.trim(), year_level: $('#py').value.trim() || null, major: $('#pmaj').value.trim() || null, daily_goal: Math.max(5, Math.min(300, +$('#pg').value || 20)) };
+      const first_name = $('#pfn1').value.trim() || np.first_name;
+      const last_name = $('#pln1').value.trim() || np.last_name;
+      const middle_initial = $('#pmi1').value.trim();
+      const full_name = joinName(first_name, middle_initial, last_name) || P.full_name;
+      const patch = { full_name, first_name, last_name, middle_initial, school: $('#psc').value.trim(), year_level: $('#py').value.trim() || null, major: $('#pmaj').value.trim() || null, daily_goal: Math.max(5, Math.min(300, +$('#pg').value || 20)) };
       await db.updateProfile(patch); Object.assign(P, patch);
       pushAlarmConfig();
       refreshAlarmSchedule(P, db.userId());

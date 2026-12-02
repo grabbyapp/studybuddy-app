@@ -14,10 +14,17 @@ const MAX_MB = 30;
 const MAX_OCR_PAGES = 15;
 
 const libs = {};
-function loadScript(src) {
+function loadScript(src, timeoutMs = 20000) {
   return libs[src] = libs[src] || new Promise((ok, bad) => {
-    const s = document.createElement('script'); s.src = src; s.onload = ok;
-    s.onerror = () => { delete libs[src]; bad(new Error('Could not load a reader. Check your internet connection.')); };
+    const s = document.createElement('script');
+    let done = false, timer;
+    const fail = msg => {
+      if (done) return; done = true; clearTimeout(timer); delete libs[src]; bad(new Error(msg));
+    };
+    timer = setTimeout(() => fail('The text reader did not load. Check your internet connection and try again.'), timeoutMs);
+    s.src = src;
+    s.onload = () => { if (done) return; done = true; clearTimeout(timer); ok(); };
+    s.onerror = () => fail('Could not load a reader. Check your internet connection.');
     document.head.appendChild(s);
   });
 }
@@ -27,29 +34,82 @@ async function pdfjs() {
   return window.pdfjsLib;
 }
 async function jszip() { await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'); return window.JSZip; }
-async function tesseract() { await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'); return window.Tesseract; }
+const TESSERACT_CDNS = [
+  'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+  'https://unpkg.com/tesseract.js@5/dist/tesseract.min.js',
+];
+let tesseractLoading = null;
+async function tesseract() {
+  if (window.Tesseract) return window.Tesseract;
+  if (!tesseractLoading) {
+    tesseractLoading = (async () => {
+      let lastErr;
+      for (const src of TESSERACT_CDNS) {
+        try { await loadScript(src, 20000); if (window.Tesseract) return window.Tesseract; }
+        catch (e) { lastErr = e; }
+      }
+      tesseractLoading = null;
+      throw lastErr || new Error('Could not load the text reader. Check your internet connection and try again.');
+    })();
+  }
+  return tesseractLoading;
+}
 
 export async function ocrImage(img, onProgress = () => { }, label = 'Reading photo', shouldStop = () => false) {
   onProgress(0.02, 'Loading text reader…');
   const T = await tesseract();
   if (shouldStop()) throw new Error('Cancelled');
-  const job = T.recognize(img, 'eng', {
-    logger: m => {
-      if (shouldStop()) return;
-      const p = typeof m.progress === 'number' ? m.progress : 0;
-      if (m.status === 'loading tesseract core') onProgress(0.05 + p * 0.1, 'Loading text reader…');
-      else if (m.status === 'initializing tesseract') onProgress(0.15 + p * 0.05, 'Starting text reader…');
-      else if (m.status === 'loading language traineddata') onProgress(0.2 + p * 0.25, 'Downloading reading language (first time may take a while)…');
-      else if (m.status === 'initializing api') onProgress(0.45 + p * 0.05, 'Preparing reader…');
-      else if (m.status === 'recognizing text') onProgress(0.5 + p * 0.5, `${label}… ${Math.round(p * 100)}%`);
-      else if (m.status) onProgress(Math.min(0.95, 0.1 + p * 0.8), `${label}…`);
-    },
+
+  const TOTAL_MS = 180000;
+  let worker = null, stopped = false, last = 0.02;
+  const started = Date.now();
+  const say = (p, text) => {
+    if (stopped) return;
+    last = Math.max(last, Math.min(0.99, p));
+    onProgress(last, text);
+  };
+  // Keep the message moving so a slow phone never looks frozen at 2%.
+  const heartbeat = setInterval(() => {
+    if (stopped) return;
+    const secs = Math.round((Date.now() - started) / 1000);
+    onProgress(last, last < 0.45 ? `Loading text reader… ${secs}s (first time is slow)` : `${label}… ${secs}s`);
+  }, 5000);
+
+  let cancelPoll;
+  const work = (async () => {
+    worker = await T.createWorker('eng', 1, {
+      logger: m => {
+        const p = typeof m.progress === 'number' ? m.progress : 0;
+        if (m.status === 'loading tesseract core') say(0.05 + p * 0.1, 'Loading text reader…');
+        else if (m.status === 'initializing tesseract') say(0.15 + p * 0.05, 'Starting text reader…');
+        else if (m.status === 'loading language traineddata') say(0.2 + p * 0.25, 'Downloading reading language (first time may take a while)…');
+        else if (m.status === 'initializing api') say(0.45 + p * 0.05, 'Preparing reader…');
+        else if (m.status === 'recognizing text') say(0.5 + p * 0.5, `${label}… ${Math.round(p * 100)}%`);
+        else if (m.status) say(Math.min(0.45, 0.1 + p * 0.3), `${label}…`);
+      },
+    });
+    if (shouldStop()) throw new Error('Cancelled');
+    const { data } = await worker.recognize(img);
+    return data.text;
+  })();
+
+  const cleanupWorker = () => { try { worker?.terminate(); } catch { } };
+  const cancelled = new Promise((_, rej) => {
+    cancelPoll = setInterval(() => { if (shouldStop() && !stopped) { stopped = true; cleanupWorker(); rej(new Error('Cancelled')); } }, 250);
   });
-  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('Reading the photo took too long. Check your internet and try again, or use a clearer photo.')), 120000));
-  const cancelled = new Promise((_, rej) => { const t = setInterval(() => { if (shouldStop()) { clearInterval(t); rej(new Error('Cancelled')); } }, 250); job.finally(() => clearInterval(t)); });
-  const { data } = await Promise.race([job, timeout, cancelled]);
-  if (shouldStop()) throw new Error('Cancelled');
-  return data.text;
+  const timeout = new Promise((_, rej) => setTimeout(() => {
+    if (!stopped) { stopped = true; cleanupWorker(); rej(new Error('Reading the photo took too long. Check your internet, try again, or use a clearer photo.')); }
+  }, TOTAL_MS));
+
+  try {
+    const text = await Promise.race([work, cancelled, timeout]);
+    if (shouldStop()) throw new Error('Cancelled');
+    return text;
+  } finally {
+    stopped = true;
+    clearInterval(heartbeat); clearInterval(cancelPoll);
+    try { await worker?.terminate(); } catch { }
+  }
 }
 
 const ext = name => (name.split('.').pop() || '').toLowerCase();

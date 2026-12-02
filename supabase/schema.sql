@@ -7,6 +7,9 @@
 create table if not exists public.profiles (
   id                 uuid primary key references auth.users(id) on delete cascade,
   full_name          text not null default '',
+  first_name         text not null default '',
+  middle_initial     text not null default '',
+  last_name          text not null default '',
   email              text,
   school             text,
   year_level         text,
@@ -45,6 +48,11 @@ create table if not exists public.profiles (
   created_at         timestamptz not null default now(),
   last_seen_at       timestamptz not null default now()
 );
+
+-- Migration for existing databases created before the name fields were split.
+alter table public.profiles add column if not exists first_name      text not null default '';
+alter table public.profiles add column if not exists middle_initial  text not null default '';
+alter table public.profiles add column if not exists last_name       text not null default '';
 
 -- ---------- DECKS & CARDS ----------
 create table if not exists public.decks (
@@ -192,12 +200,15 @@ begin
     raise exception 'Privacy consent is required to create an account';
   end if;
 
-  insert into profiles (id, full_name, email, school, year_level, major,
+  insert into profiles (id, full_name, first_name, middle_initial, last_name, email, school, year_level, major,
                         is_minor, guardian_consent, consent_at, consent_version,
                         consent_text_hash, guardian_consent_at, guardian_email)
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'full_name', ''),
+    coalesce(new.raw_user_meta_data->>'first_name', ''),
+    coalesce(new.raw_user_meta_data->>'middle_initial', ''),
+    coalesce(new.raw_user_meta_data->>'last_name', ''),
     new.email,
     new.raw_user_meta_data->>'school',
     nullif(trim(coalesce(new.raw_user_meta_data->>'year_level', '')), ''),
@@ -339,6 +350,9 @@ begin
   end if;
   update profiles p set
     full_name  = case when patch ? 'full_name'  then coalesce(patch->>'full_name', p.full_name) else p.full_name end,
+    first_name = case when patch ? 'first_name' then coalesce(patch->>'first_name', p.first_name) else p.first_name end,
+    middle_initial = case when patch ? 'middle_initial' then coalesce(patch->>'middle_initial', p.middle_initial) else p.middle_initial end,
+    last_name  = case when patch ? 'last_name'  then coalesce(patch->>'last_name', p.last_name) else p.last_name end,
     school     = case when patch ? 'school'     then nullif(patch->>'school', '') else p.school end,
     year_level = case when patch ? 'year_level' then nullif(patch->>'year_level', '') else p.year_level end,
     major      = case when patch ? 'major'      then nullif(patch->>'major', '') else p.major end,

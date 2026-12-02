@@ -23,6 +23,7 @@ export async function consentHash() {
 }
 
 export const PROFILE_DEFAULTS = {
+  first_name: '', middle_initial: '', last_name: '',
   role: 'student', tep_track: null, major: null, let_date: null, school: '', year_level: '',
   study_window_start: '18:00', study_window_end: '21:00', study_days: [0, 1, 2, 3, 4, 5, 6],
   blocked_times: [], alarms_per_day: 1, alarm_intensity: 'normal', alarm_peek: false,
@@ -136,7 +137,7 @@ async function flush() {
       const dead = LS.get(ck('dead'), []).concat(rejected).slice(-100);
       LS.set(ck('dead'), dead);
     }
-    if (sent || dropped || rejected.length) emit({ sent, dropped: rejected.length });
+    if (sent || rejected.length) emit({ sent, dropped: rejected.length });
     return sent;
   })();
   try { return await flushing; } finally { flushing = null; }
@@ -233,17 +234,24 @@ export const db = {
     await online(c => c.rpc('app_config_set', { key, value }));
   },
 
-  async signUp({ email, password, full_name, school, year_level = '', major = '' }) {
+  async signUp({ email, password, full_name, first_name = '', last_name = '', middle_initial = '', school, year_level = '', major = '' }) {
     email = email.trim().toLowerCase();
     year_level = String(year_level || '').trim() || null;
     major = String(major || '').trim() || null;
+    first_name = String(first_name || '').trim();
+    last_name = String(last_name || '').trim();
+    middle_initial = String(middle_initial || '').trim();
+    if (!full_name) {
+      const mi = middle_initial ? middle_initial.replace(/\.+$/, '') + '.' : '';
+      full_name = [first_name, mi, last_name].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+    }
     const consent_version = CONSENT_VERSION;
     const consent_text_hash = await consentHash();
     if (DEMO) {
       if (mem.users.find(u => u.email === email)) throw new Error('That email already has an account.');
       const id = uid();
       mem.users.push({ id, email, pw: await hash(password) });
-      mem.profiles[id] = { ...PROFILE_DEFAULTS, id, email, full_name, school, year_level, major, is_minor: false, guardian_consent: false, guardian_email: null, consent_at: now(), consent_version, consent_text_hash, guardian_consent_at: null, created_at: now(), last_seen_at: now() };
+      mem.profiles[id] = { ...PROFILE_DEFAULTS, id, email, full_name, first_name, last_name, middle_initial, school, year_level, major, is_minor: false, guardian_consent: false, guardian_email: null, consent_at: now(), consent_version, consent_text_hash, guardian_consent_at: null, created_at: now(), last_seen_at: now() };
       // The first account in demo mode is the admin, so you can try the dashboard.
       if (mem.users.length === 1) mem.profiles[id].role = 'admin';
       save(); setDemoUid(id); currentUserId = id;
@@ -255,7 +263,7 @@ export const db = {
     const data = check(await s.auth.signUp({
       email, password,
       options: { data: {
-        full_name, school, year_level, major,
+        full_name, first_name, last_name, middle_initial, school, year_level, major,
         is_minor: false, guardian_consent: false, guardian_email: null,
         consent: true, consent_version, consent_text_hash,
       }, emailRedirectTo: location.origin + location.pathname },

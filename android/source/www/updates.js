@@ -14,9 +14,9 @@ const SNOOZE = 24 * 60 * 60 * 1000;         // "Later" hides that update banner 
 
 export const CURRENT_NOTES = [
   '📋 Bulk paste notes: add many Question - Answer cards at once',
-  '📷 Scan fix: clearer OCR progress and a Cancel scan button',
-  '📚 Study Buddy is now student-focused and simpler to use',
-  '🛡️ More reliable sync, alarms, and account safety improvements',
+  '📷 Scan fix: OCR now retries other CDNs, shows live progress, and can be cancelled',
+  '👤 Sign up with first name, last name, middle initial, course, and year level',
+  '📚 Study Buddy is student-focused and simpler to use',
 ];
 
 const ls = {
