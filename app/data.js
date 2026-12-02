@@ -6,6 +6,8 @@
 import { CONFIG, DEMO } from './config.js';
 import { makeCards } from './brain.js';
 
+export { DEMO };
+
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Math.random().toString(36).slice(2) + Date.now());
 const now = () => new Date().toISOString();
 const code6 = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
