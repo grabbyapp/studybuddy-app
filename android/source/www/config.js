@@ -4,7 +4,7 @@
 // ============================================================
 export const CONFIG = {
   APP_NAME: 'Study Buddy',
-  APP_VERSION: '2.9.3',            // bump on every release: open apps see 'New version' and refresh
+  APP_VERSION: '2.9.4',            // bump on every release: open apps see 'New version' and refresh
   MASCOT_NAME: 'Grabby',
 
   // Shown at the bottom of the login screen

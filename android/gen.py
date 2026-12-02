@@ -140,8 +140,8 @@ permissions:
 
 env:
   SITE: https://grabbyapp.github.io/studybuddy-app/app
-  VERSION_NAME: "2.9.3"
-  VERSION_CODE: "15"
+  VERSION_NAME: "2.9.4"
+  VERSION_CODE: "16"
 
 jobs:
   build:
@@ -259,7 +259,11 @@ jobs:
           body: |
             Study Buddy for Android, the full app. Everything is inside the APK and runs on your phone.
             Download **StudyBuddy.apk** below and open it on your phone.
-            New in 2.9.3 (V2 Master Upgrade):
+            New in 2.9.4:
+            - Sign up with first name, last name, middle initial, course, and year level.
+            - Bulk paste notes: add many Question - Answer cards at once (individual add/edit still there).
+            - Photo scanning is more reliable: CDN fallback, live progress, and a 3-minute timeout instead of hanging at 2%.
+            - Fixed a sync bug that could stop the app from loading a profile, and kept everything student-only.
             - XP Levels, Study Coins, Buddy Evolution (4 paths & 4 stages), Weekly Challenges, and full 16-Achievement Gallery (Common/Rare/Epic/Legendary).
             - Smart Study Planner (tasks, subtasks, priority, due dates) + Study Rescue step-by-step timer + Dream Mode nightly journal.
             - Personal Study Notes (autosave, tags, local summary, 1-tap Make Flashcards) + Brain Vault unified search + Memory Revival hub.

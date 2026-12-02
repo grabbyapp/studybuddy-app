@@ -2051,7 +2051,14 @@ async function settings() {
       const middle_initial = $('#pmi1').value.trim();
       const full_name = joinName(first_name, middle_initial, last_name) || P.full_name;
       const patch = { full_name, first_name, last_name, middle_initial, school: $('#psc').value.trim(), year_level: $('#py').value.trim() || null, major: $('#pmaj').value.trim() || null, daily_goal: Math.max(5, Math.min(300, +$('#pg').value || 20)) };
-      await db.updateProfile(patch); Object.assign(P, patch);
+      try { await db.updateProfile(patch); }
+      catch (e) {
+        // Older databases may not have the split-name columns yet: save the rest and keep the full name working.
+        if (!/first_name|middle_initial|last_name|column/i.test(String(e?.message || ''))) throw e;
+        const { first_name: _f, last_name: _l, middle_initial: _m, ...rest } = patch;
+        await db.updateProfile(rest);
+      }
+      Object.assign(P, patch);
       pushAlarmConfig();
       refreshAlarmSchedule(P, db.userId());
       db.logEvent('settings_saved');
