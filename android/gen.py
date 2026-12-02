@@ -139,7 +139,7 @@ permissions:
   contents: write
 
 env:
-  SITE: https://melodic-mousse-4aeab3.netlify.app
+  SITE: https://grabbyapp.github.io/studybuddy-app/app
   VERSION_NAME: "2.9.3"
   VERSION_CODE: "15"
 

@@ -41,7 +41,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     static final String ASSET_HOST = "appassets.androidplatform.net";
     static final String HOME = "https://" + ASSET_HOST + "/assets/www/index.html";
-    static final String SITE_HOST = "melodic-mousse-4aeab3.netlify.app";
+    static final String SITE_HOST = "grabbyapp.github.io";
     static final int REQ_FILES = 1, REQ_NOTIF = 2, REQ_RINGTONE = 3, REQ_CAMERA = 4;
     static volatile boolean visible = false;
 

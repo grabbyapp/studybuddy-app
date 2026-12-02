@@ -25,7 +25,7 @@ export const CONFIG = {
   AI_CARDS: true,
 
   // Public link used in challenge messages. Change this when you deploy your own copy of the app.
-  PUBLIC_APP_URL: 'https://melodic-mousse-4aeab3.netlify.app/',
+  PUBLIC_APP_URL: 'https://grabbyapp.github.io/studybuddy-app/app/',
 
   // Who to contact about privacy (shown on the consent screen)
   PRIVACY_CONTACT: 'roney06232004@gmail.com',

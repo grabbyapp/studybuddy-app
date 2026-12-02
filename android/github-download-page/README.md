@@ -16,4 +16,4 @@ Or visit the download page: https://grabbyapp.github.io/studybuddy-app/
 
 The whole app is inside the APK and runs on your phone. You need internet to sign in, sync your decks and use the AI flashcards. Needs Android 7.0 or newer.
 
-Prefer the browser? Use it on the web: https://melodic-mousse-4aeab3.netlify.app/
+Prefer the browser? Use it on the web: https://grabbyapp.github.io/studybuddy-app/app/

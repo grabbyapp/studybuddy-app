@@ -85,10 +85,10 @@ for (const name of functions) {
 
 // 4. No stale hardcoded deployment URL in the student app.
 const appJs = (read('app/app.js') || '').toLowerCase();
-if (appJs.includes('melodic-mousse-4aeab3.netlify.app')) {
-  fail('app/app.js still contains the hardcoded melodic-mousse-4aeab3.netlify.app URL');
+if (appJs.includes('grabbyapp.github.io')) {
+  fail('app/app.js still contains the hardcoded grabbyapp.github.io URL');
 } else {
-  pass('app/app.js has no hardcoded melodic-mousse-4aeab3.netlify.app URL');
+  pass('app/app.js has no hardcoded grabbyapp.github.io URL');
 }
 
 // 5. Offline FILES list must include the admin and alarm pages.

@@ -6,7 +6,7 @@ if the app code changed and a patch no longer fits, the build stops with a clear
 import pathlib
 import sys
 
-SITE = "https://melodic-mousse-4aeab3.netlify.app/"
+SITE = "https://grabbyapp.github.io/studybuddy-app/app/"
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 
 

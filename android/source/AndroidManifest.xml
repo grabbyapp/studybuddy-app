@@ -55,7 +55,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="melodic-mousse-4aeab3.netlify.app" />
+                <data android:scheme="https" android:host="grabbyapp.github.io" />
             </intent-filter>
         </activity>
 
